@@ -5,109 +5,159 @@
 <title>قائمة الكريدي</title>
 <style>
   body {
-    font-family: 'Courier New', monospace;
-    font-size: 18px;
+    font-family: "Cairo", sans-serif;
+    font-size: 15px;
     direction: rtl;
     margin: 0;
-    padding: 20px;
-    background: #f5f5f5;
-  }
-  label {
-    font-weight: bold;
-    font-size: 18px;
-    margin-bottom: 5px;
-    display: block;
-  }
-  input {
-    width: 95%;
-    padding: 12px;
-    margin-bottom: 15px;
-    font-size: 24px;
-    border: 2px solid #007bff;
-    border-radius: 5px;
-    box-sizing: border-box;
-    text-align: center;
-  }
-  button {
-    padding: 12px;
-    font-size: 18px;
-    width: 100%;
-    margin-bottom: 10px;
-    border: none;
-    border-radius: 5px;
-    background: linear-gradient(90deg, #007bff, #00c6ff);
-    color: white;
-    cursor: pointer;
-    font-weight: bold;
-  }
-  button:hover {
-    opacity: 0.9;
-  }
-  .receipt-line {
-    display: flex;
-    justify-content: space-between; /* الاسم والمبلغ بجانب بعض */
-    align-items: center;
-    border-bottom: 2px dashed #007bff;
-    padding: 8px 0;
-  }
-  .receipt-line span {
-    font-size: 24px; /* نفس الحجم للاسم والمبلغ */
-  }
-  .receipt-line .name {
-    flex: 1;
-    text-align: right;
-  }
-  .receipt-line .amount {
-    flex: 1;
-    text-align: left;
+    padding: 0;
+    background: #f4f6f8;
+    color: #333;
   }
 
+  .container {
+    max-width: 400px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    transition: 0.3s;
+  }
+
+  input:focus {
+    border-color: #4a90e2;
+    outline: none;
+    box-shadow: 0 0 5px rgba(74,144,226,0.4);
+  }
+
+  button {
+    width: 100%;
+    padding: 10px;
+    font-size: 15px;
+    border: none;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    transform: translateY(-1px);
+    opacity: 0.9;
+  }
+
+  button:nth-of-type(1) {
+    background: #4a90e2;
+    color: #fff;
+  }
+  button:nth-of-type(2) {
+    background: #27ae60;
+    color: #fff;
+  }
+  button:nth-of-type(3) {
+    background: #e74c3c;
+    color: #fff;
+  }
+
+  #receiptList {
+    margin-top: 20px;
+    background: #fafafa;
+    border-radius: 10px;
+    padding: 10px;
+  }
+
+  .receipt-line {
+    display: flex;
+    justify-content: flex-start;
+    border-bottom: 1px dashed #000;
+    padding: 4px 0;
+    word-break: break-word;
+  }
+
+  .receipt-line span {
+    display: inline-block;
+    min-width: 120px;
+    text-align: right;
+  }
+
+  /* ---------- طباعة كما الأصل ---------- */
   @media print {
     @page {
       size: auto;
       margin: 0;
     }
     body {
+      background: white !important;
       margin: 0;
       padding: 0;
+      color: black;
     }
     body * {
-      visibility: hidden;
+      visibility: hidden !important;
     }
     #receiptList, #receiptList * {
-      visibility: visible;
+      visibility: visible !important;
+      color: black !important;
+      background: white !important;
     }
     #receiptList {
       position: absolute;
       left: 0;
       top: 0;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      width: 100%;
+      padding: 0;
+      margin: 0;
     }
   }
 </style>
 </head>
 <body>
 
-<label>الاسم:</label>
-<input type="text" id="nameInput" placeholder="اكتب الاسم">
+<div class="container">
+  <label>الاسم:</label>
+  <input type="text" id="nameInput" placeholder="اكتب الاسم">
 
-<label>المبلغ:</label>
-<input type="text" id="amountInput" placeholder="اكتب المبلغ">
+  <label>المبلغ:</label>
+  <input type="text" id="amountInput" placeholder="اكتب المبلغ">
 
-<button onclick="addCredit()">➕ أضف الكريدي</button>
-<button onclick="printReceipts()">🖨️ طباعة الكل</button>
-<button onclick="clearReceipts()">🗑️ مسح الكل</button>
+  <button onclick="addCredit()">➕ أضف</button>
+  <button onclick="printReceipts()">🖨️ طباعة الكل</button>
+  <button onclick="clearReceipts()">🗑️ مسح الكل</button>
 
-<div id="receiptList"></div>
+  <div id="receiptList"></div>
+</div>
 
 <script>
 var receipts = [];
 
-window.onload = function() {
-  var saved = localStorage.getItem("receipts");
-  if (saved) {
-    receipts = JSON.parse(saved);
+function loadReceipts() {
+  const data = localStorage.getItem("receipts");
+  if (data) {
+    receipts = JSON.parse(data);
     renderReceipts();
   }
+}
+
+function saveReceipts() {
+  localStorage.setItem("receipts", JSON.stringify(receipts));
 }
 
 function addCredit() {
@@ -120,18 +170,17 @@ function addCredit() {
   }
 
   receipts.push({name: name, amount: amount});
-  localStorage.setItem("receipts", JSON.stringify(receipts));
-
   document.getElementById("nameInput").value = "";
   document.getElementById("amountInput").value = "";
 
+  saveReceipts();
   renderReceipts();
 }
 
 function renderReceipts() {
   var html = "";
   receipts.forEach(function(r) {
-    html += "<div class='receipt-line'><span class='name'>" + r.name + "</span><span class='amount'>" + r.amount + "</span></div>";
+    html += "<div class='receipt-line'><span>" + r.name + "</span><span>" + r.amount + "</span></div>";
   });
   document.getElementById("receiptList").innerHTML = html;
 }
@@ -145,12 +194,14 @@ function printReceipts() {
 }
 
 function clearReceipts() {
-  if (confirm("تحب تمسح القائمة كاملة؟")) {
+  if (confirm("هل تريد مسح كل القائمة؟")) {
     receipts = [];
     localStorage.removeItem("receipts");
     renderReceipts();
   }
 }
+
+loadReceipts();
 </script>
 
 </body>
